@@ -178,19 +178,9 @@ func UpdateRuntime(runtime string) error {
 	printf("Updating %s...\n", runtime)
 	switch runtime {
 	case "deno":
-		switch rt.GOOS {
-		case "darwin", "linux":
-			return run("deno", "upgrade")
-		case "windows":
-			return run("deno", "upgrade")
-		}
+		return run("deno", "upgrade")
 	case "bun":
-		switch rt.GOOS {
-		case "darwin", "linux":
-			return run("bun", "upgrade")
-		case "windows":
-			return run("bun", "upgrade")
-		}
+		return run("bun", "upgrade")
 	case "node":
 		// Node doesn't self-update; use the system package manager or fnm/nvm.
 		switch rt.GOOS {
@@ -203,19 +193,20 @@ func UpdateRuntime(runtime string) error {
 			if err != nil {
 				return err
 			}
+			prefix := sudoPrefix()
 			switch {
 			case id == "debian" || id == "ubuntu" || strings.Contains(idLike, "debian"):
-				return run("sudo", "apt", "upgrade", "-y", "nodejs")
+				return runPackageManager(prefix, "apt", "upgrade", "-y", "nodejs")
 			case id == "fedora" || strings.Contains(idLike, "rhel") ||
 				strings.Contains(idLike, "fedora") || strings.Contains(idLike, "centos"):
-				return run("sudo", "dnf", "upgrade", "-y", "nodejs")
+				return runPackageManager(prefix, "dnf", "upgrade", "-y", "nodejs")
 			case id == "arch" || strings.Contains(idLike, "arch"):
-				return run("sudo", "pacman", "-Syu", "nodejs")
+				return runPackageManager(prefix, "pacman", "-Syu", "nodejs")
 			case id == "opensuse" || strings.Contains(idLike, "suse") ||
 				strings.Contains(idLike, "opensuse"):
-				return run("sudo", "zypper", "update", "-y", "nodejs")
+				return runPackageManager(prefix, "zypper", "update", "-y", "nodejs")
 			case id == "alpine":
-				return run("sudo", "apk", "upgrade", "nodejs")
+				return runPackageManager(prefix, "apk", "upgrade", "nodejs")
 			default:
 				return fmt.Errorf("unsupported distro for node upgrade: %s", id)
 			}

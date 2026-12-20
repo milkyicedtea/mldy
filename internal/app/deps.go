@@ -26,6 +26,7 @@ type DepsStatus struct {
 	RuntimeRecommended        bool             `json:"runtimeRecommended"`
 	Update                    *deps.UpdateInfo `json:"update,omitempty"`
 	UpdateAvailable           bool             `json:"updateAvailable"`
+	SudoRequired              bool             `json:"sudoRequired"`
 }
 
 // DepsService exposes dependency detection, installation and updates.
@@ -61,6 +62,7 @@ func (d *DepsService) Check() DepsStatus {
 		status.Update = &info
 		status.UpdateAvailable = true
 	}
+	status.SudoRequired = deps.NeedsSudo()
 	return status
 }
 
@@ -85,12 +87,19 @@ func (d *DepsService) streamOutput() (restore func()) {
 }
 
 // Install installs a dependency: "yt-dlp", "ffmpeg" or "deno".
-func (d *DepsService) Install(name string) error {
+// sudoPassword is required on Linux for package-manager installs run as non-root.
+func (d *DepsService) Install(name string, sudoPassword string) error {
 	if !d.busy.CompareAndSwap(false, true) {
 		return errors.New("another dependency operation is already running")
 	}
 	defer d.busy.Store(false)
 	defer d.streamOutput()()
+	defer deps.SetSudoPassword("")
+
+	if (name == "yt-dlp" || name == "ffmpeg") && deps.NeedsSudo() && sudoPassword == "" {
+		return errors.New("sudo password is required to install " + name)
+	}
+	deps.SetSudoPassword(sudoPassword)
 
 	var err error
 	switch name {
@@ -107,8 +116,6 @@ func (d *DepsService) Install(name string) error {
 		return err
 	}
 
-	// On Windows the PATH isn't refreshed in the current process after an
-	// installation, so we relaunch (same behaviour as the TUI).
 	if name == "deno" && rt.GOOS == "windows" {
 		restartSelf()
 	}
@@ -117,12 +124,21 @@ func (d *DepsService) Install(name string) error {
 
 // Update updates a dependency: "yt-dlp", "ffmpeg" or a JS runtime name
 // ("deno", "bun", "node").
-func (d *DepsService) Update(name string) error {
+func (d *DepsService) Update(name string, sudoPassword string) error {
 	if !d.busy.CompareAndSwap(false, true) {
 		return errors.New("another dependency operation is already running")
 	}
 	defer d.busy.Store(false)
 	defer d.streamOutput()()
+	defer deps.SetSudoPassword("")
+
+	// ffmpeg and node always go through the distro package manager on Linux.
+	// yt-dlp tries its own updater first and only falls back to sudo.
+	if rt.GOOS == "linux" && (name == "ffmpeg" || name == "node") &&
+		deps.NeedsSudo() && sudoPassword == "" {
+		return errors.New("sudo password is required to update " + name)
+	}
+	deps.SetSudoPassword(sudoPassword)
 
 	var err error
 	switch name {
@@ -139,10 +155,8 @@ func (d *DepsService) Update(name string) error {
 		return err
 	}
 
-	if name == "deno" || name == "bun" || name == "node" {
-		if rt.GOOS == "windows" {
-			restartSelf()
-		}
+	if rt.GOOS == "windows" && (name == "deno" || name == "bun" || name == "node") {
+		restartSelf()
 	}
 	return nil
 }

@@ -3,16 +3,12 @@ package deps
 import (
 	"errors"
 	"fmt"
-	"os"
 	rt "runtime"
 	"strings"
 )
 
 func InstallFfmpeg() error {
-	var prefix []string
-	if rt.GOOS != "windows" && os.Geteuid() != 0 {
-		prefix = []string{"sudo"}
-	}
+	prefix := sudoPrefix()
 
 	switch rt.GOOS {
 	case "darwin":
@@ -39,7 +35,7 @@ func InstallFfmpeg() error {
 
 		case id == "arch" ||
 			strings.Contains(idLike, "arch"):
-			return runPackageManager(prefix, "pacman", "-S", "ffmpeg")
+			return runPackageManager(prefix, "pacman", "-S", "--noconfirm", "ffmpeg")
 
 		case id == "opensuse" ||
 			strings.Contains(idLike, "suse") ||

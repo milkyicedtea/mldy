@@ -10,6 +10,9 @@ import {
 } from '@/lib/store.svelte'
 
 const cur = $derived(activePrompt())
+const needsPassword = $derived(
+  !!deps.status?.sudoRequired && cur != null && cur.dep !== 'deno' && cur.dep !== 'bun',
+)
 
 let logEl = $state<HTMLElement | null>(null)
 
@@ -39,8 +42,21 @@ runDepsCheck()
     {:else if deps.phase === 'prompt' && cur}
       <h2 class="modal-title mb-2">{cur.title}</h2>
       <p>{cur.body}</p>
+      {#if needsPassword}
+        <input
+          type="password"
+          class="mb-2"
+          placeholder="sudo password"
+          autocomplete="off"
+          bind:value={deps.password}
+        />
+      {/if}
       <div class="btns">
-        <button class="mbtn primary" onclick={confirmPrompt}>{cur.confirmLabel}</button>
+        <button
+          class="mbtn primary"
+          disabled={needsPassword && deps.password === ''}
+          onclick={confirmPrompt}
+        >{cur.confirmLabel}</button>
         {#if cur.optionalLabel}
           <button class="mbtn" onclick={declinePrompt}>{cur.optionalLabel}</button>
         {/if}

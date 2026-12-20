@@ -25,9 +25,10 @@ export function Check(): $CancellablePromise<$models.DepsStatus> {
 
 /**
  * Install installs a dependency: "yt-dlp", "ffmpeg" or "deno".
+ * sudoPassword is required on Linux for package-manager installs run as non-root.
  */
-export function Install(name: string): $CancellablePromise<void> {
-    return $Call.ByID(405554539, name);
+export function Install(name: string, sudoPassword: string): $CancellablePromise<void> {
+    return $Call.ByID(405554539, name, sudoPassword);
 }
 
 /**
@@ -42,6 +43,6 @@ export function Quit(): $CancellablePromise<void> {
  * Update updates a dependency: "yt-dlp", "ffmpeg" or a JS runtime name
  * ("deno", "bun", "node").
  */
-export function Update(name: string): $CancellablePromise<void> {
-    return $Call.ByID(1591238361, name);
+export function Update(name: string, sudoPassword: string): $CancellablePromise<void> {
+    return $Call.ByID(1591238361, name, sudoPassword);
 }

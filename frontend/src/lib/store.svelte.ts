@@ -25,6 +25,7 @@ export const deps = $state({
   status: null as DepsStatus | null,
   phase: 'checking' as 'checking' | 'prompt' | 'running' | 'guide' | 'done',
   log: [] as string[],
+  password: '',
   failedOp: null as { title: string; error: string } | null,
 })
 
@@ -313,9 +314,11 @@ export async function confirmPrompt(): Promise<void> {
   if (!p) return
   deps.phase = 'running'
   deps.log = []
+  const password = deps.password
+  deps.password = ''
   try {
-    if (p.kind === 'install') await depsSvc.Install(p.dep)
-    else await depsSvc.Update(p.dep)
+    if (p.kind === 'install') await depsSvc.Install(p.dep, password)
+    else await depsSvc.Update(p.dep, password)
     // After a successful yt-dlp update, offer the ffmpeg piggyback update
     // exactly like the TUI did.
     if (p.kind === 'update' && p.dep === 'yt-dlp' && deps.status?.ffmpegInstalled) {

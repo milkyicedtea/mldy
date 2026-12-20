@@ -57,13 +57,6 @@ func installedYtDlpVersion() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func sudoPrefix() []string {
-	if rt.GOOS != "windows" && os.Geteuid() != 0 {
-		return []string{"sudo"}
-	}
-	return nil
-}
-
 // upgradeDistroPackage upgrades packages via the distro package manager.
 func upgradeDistroPackage(pkgs ...string) error {
 	prefix := sudoPrefix()

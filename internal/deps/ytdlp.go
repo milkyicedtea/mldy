@@ -12,10 +12,7 @@ import (
 )
 
 func InstallYtDlp() error {
-	var prefix []string
-	if rt.GOOS != "windows" && os.Geteuid() != 0 {
-		prefix = []string{"sudo"}
-	}
+	prefix := sudoPrefix()
 
 	switch rt.GOOS {
 	case "darwin":
@@ -65,7 +62,7 @@ func InstallYtDlp() error {
 
 		case id == "arch" ||
 			strings.Contains(idLike, "arch"):
-			return runPackageManager(prefix, "pacman", "-S", "yt-dlp")
+			return runPackageManager(prefix, "pacman", "-S", "--noconfirm", "yt-dlp")
 
 		case id == "opensuse" ||
 			strings.Contains(idLike, "suse") ||

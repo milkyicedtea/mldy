@@ -25,6 +25,8 @@ export interface DepsStatus {
     "runtimeRecommended": boolean;
     "update"?: deps$0.UpdateInfo | null;
     "updateAvailable": boolean;
+    "sudoRequired": boolean;
+    "updatesEnabled": boolean;
 }
 
 /**
