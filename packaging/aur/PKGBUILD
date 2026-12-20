@@ -1,0 +1,41 @@
+# Maintainer: Cheek <81954613+milkyicedtea at users dot noreply dot github dot com>
+# Published to the AUR by .github/workflows/aur.yml.
+pkgname=mldy
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Desktop GUI for downloading videos with yt-dlp"
+arch=('x86_64')
+url="https://github.com/milkyicedtea/mldy"
+license=('zlib')
+depends=('gtk4' 'webkitgtk-6.0' 'hicolor-icon-theme' 'yt-dlp' 'ffmpeg')
+makedepends=('go' 'bun' 'pkgconf')
+optdepends=(
+    'deno: JavaScript runtime for yt-dlp'
+    'bun: JavaScript runtime for yt-dlp'
+    'nodejs: JavaScript runtime for yt-dlp'
+)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP') # replaced by updpkgsums in the release workflow
+
+prepare() {
+    cd "$pkgname-$pkgver/frontend"
+    bun install --frozen-lockfile
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    (cd frontend && bun run build)
+    # Mirrors the Wails production build flags (version drives the updater).
+    CGO_ENABLED=1 GOOS=linux go build -tags production -trimpath -buildvcs=false \
+        -ldflags="-w -s -X main.version=$pkgver" -o mldy .
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    install -Dm755 mldy "$pkgdir/usr/bin/mldy"
+    install -Dm644 build/appicon.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/mldy.png"
+    install -Dm644 packaging/linux/mldy.desktop "$pkgdir/usr/share/applications/mldy.desktop"
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+# vim: set ft=sh:

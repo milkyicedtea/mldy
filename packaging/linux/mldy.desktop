@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=mldy
+Comment=Download videos with yt-dlp
+Exec=mldy
+Icon=mldy
+Terminal=false
+Categories=AudioVideo;Audio;Video;Utility;
+Keywords=video;audio;youtube;yt-dlp;download;
+StartupNotify=true
+StartupWMClass=mldy
