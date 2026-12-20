@@ -24,6 +24,14 @@ export function Check(): $CancellablePromise<$models.DepsStatus> {
 }
 
 /**
+ * CheckForUpdates opens the updater window and checks/downloads the latest
+ * release. Used by the manual "Check for updates" action in Settings.
+ */
+export function CheckForUpdates(): $CancellablePromise<void> {
+    return $Call.ByID(2398305079);
+}
+
+/**
  * Install installs a dependency: "yt-dlp", "ffmpeg" or "deno".
  * sudoPassword is required on Linux for package-manager installs run as non-root.
  */

@@ -358,6 +358,10 @@ export function quitApp(): void {
   depsSvc.Quit()
 }
 
+export async function checkForUpdates(): Promise<void> {
+  await depsSvc.CheckForUpdates()
+}
+
 export const GUIDES: Record<string, string[]> = {
   'yt-dlp': [
     'Manual yt-dlp installation:',

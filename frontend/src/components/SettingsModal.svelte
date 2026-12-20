@@ -1,7 +1,14 @@
 <script lang="ts">
 import type { OutputKind } from '@bindings/mldy/internal/config'
 import { fade } from 'svelte/transition'
-import { closeSettings, pickOutputFolder, saveSettings, ui } from '@/lib/store.svelte'
+import {
+  checkForUpdates,
+  closeSettings,
+  deps,
+  pickOutputFolder,
+  saveSettings,
+  ui,
+} from '@/lib/store.svelte'
 
 interface SettingsForm {
   kind: string
@@ -62,6 +69,21 @@ const videoFormats = $derived(
 )
 
 let browsing = $state(false)
+let checkingUpdates = $state(false)
+const updatesEnabled = $derived(deps.status?.updatesEnabled ?? false)
+
+async function runUpdateCheck(): Promise<void> {
+  if (checkingUpdates) return
+  checkingUpdates = true
+  error = null
+  try {
+    await checkForUpdates()
+  } catch (e) {
+    error = e instanceof Error ? e.message : String(e)
+  } finally {
+    checkingUpdates = false
+  }
+}
 
 async function browse(): Promise<void> {
   if (!form || browsing) return
@@ -187,6 +209,18 @@ async function save(): Promise<void> {
             </div>
           </div>
 
+          {#if updatesEnabled}
+            <div class="field">
+              <label for="cfg-updates">Updates</label>
+              <button
+                id="cfg-updates"
+                type="button"
+                class="mbtn"
+                disabled={checkingUpdates}
+                onclick={() => void runUpdateCheck()}
+              >{checkingUpdates ? 'Checking…' : 'Check for updates'}</button>
+            </div>
+          {/if}
           {#if error}<p class="mt-1 text-[0.85em] break-words text-orange">{error}</p>{/if}
           <p class="dim mt-1 text-[0.85em]">Applies to new downloads; saved to ~/.config/mldy/config.yaml.</p>
 

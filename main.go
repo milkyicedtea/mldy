@@ -14,6 +14,9 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
 	queueSvc := app.NewService()
 	depsSvc := app.NewDepsService()
@@ -36,6 +39,10 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
 	})
+
+	if err := app.SetupUpdater(a, version); err != nil {
+		log.Printf("updater: %v", err)
+	}
 
 	a.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            "mldy",

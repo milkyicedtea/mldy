@@ -27,6 +27,7 @@ type DepsStatus struct {
 	Update                    *deps.UpdateInfo `json:"update,omitempty"`
 	UpdateAvailable           bool             `json:"updateAvailable"`
 	SudoRequired              bool             `json:"sudoRequired"`
+	UpdatesEnabled            bool             `json:"updatesEnabled"`
 }
 
 // DepsService exposes dependency detection, installation and updates.
@@ -63,6 +64,7 @@ func (d *DepsService) Check() DepsStatus {
 		status.UpdateAvailable = true
 	}
 	status.SudoRequired = deps.NeedsSudo()
+	status.UpdatesEnabled = updaterEnabled
 	return status
 }
 

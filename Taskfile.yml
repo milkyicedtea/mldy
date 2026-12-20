@@ -3,6 +3,7 @@ version: '3'
 vars:
   APP_NAME: "mldy"
   BIN_DIR: "bin"
+  VERSION: '{{.VERSION | default "dev"}}'
   PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "bun"}}'
   VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
   # Target OS for build/package/run. Defaults to the host OS, and is overridden
