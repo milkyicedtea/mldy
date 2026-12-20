@@ -1,3 +1,5 @@
+name: Release
+
 on:
   push:
     tags:
@@ -10,16 +12,16 @@ jobs:
   build:
     name: Build ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
-            artifact: mldy-linux.tar.gz
+            platform: linux
           - os: windows-latest
-            artifact: mldy-windows.zip
+            platform: windows
           - os: macos-latest
-            artifact: mldy-macos.tar.gz
+            platform: darwin
 
     steps:
       - name: Checkout
@@ -30,32 +32,110 @@ jobs:
         with:
           go-version: '>=1.26'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Install wails3 CLI
         shell: bash
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.16
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       - name: Install Linux webview dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+          sudo apt-get install -y pkg-config libgtk-4-dev libwebkitgtk-6.0-dev patchelf desktop-file-utils
+
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: choco install nsis --no-progress -y
 
       - name: Build
         shell: bash
-        run: wails3 build
-
-      - name: Package
-        shell: bash
-        run: |
-          cd bin
-          mkdir -p ../dist
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            7z a ../dist/${{ matrix.artifact }} mldy.exe
-          else
-            tar czf ../dist/${{ matrix.artifact }} mldy
-          fi
         env:
-          RUNNER_OS: ${{ runner.os }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          export VERSION
+          sed -i "s/^  version: .*/  version: \"${VERSION}\"/" build/config.yml
+          wails3 task common:update:build-assets
+          wails3 build
+
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          export VERSION
+          ARCH="$(uname -m)"
+          if [ "$ARCH" = "x86_64" ]; then ARCH="amd64"; fi
+          mkdir -p dist
+          wails3 task linux:create:appimage
+          mv bin/mldy-*.AppImage "dist/mldy-linux-${ARCH}.AppImage"
+          wails3 task linux:create:deb
+          wails3 task linux:create:rpm
+          cp bin/mldy.deb "dist/mldy_${VERSION}_${ARCH}.deb"
+          cp bin/mldy.rpm "dist/mldy-${VERSION}.${ARCH}.rpm"
+
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          export VERSION
+          ARCH="amd64"
+          wails3 task windows:create:nsis:installer INSTALL_SCOPE=user
+          mkdir -p dist
+          (cd bin && 7z a ../dist/mldy-windows-${ARCH}.zip mldy.exe)
+          cp bin/mldy-amd64-installer.exe "dist/mldy-${VERSION}-setup.exe"
+
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          export VERSION
+          ARCH="$(uname -m)"
+          if [ "$ARCH" = "x86_64" ]; then ARCH="amd64"; fi
+          mkdir -p dist
+          wails3 task darwin:package:dmg
+          mv bin/mldy.dmg "dist/mldy-${VERSION}.dmg"
+          (cd bin && zip -q -r "../dist/mldy-darwin-${ARCH}.zip" mldy.app)
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.platform }}
+          path: dist/*
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: dist-*
+          merge-multiple: true
+
+      - name: Generate checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum mldy-linux-*.AppImage mldy-darwin-*.zip mldy-windows-*.zip > SHA256SUMS
+          cat SHA256SUMS
 
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
