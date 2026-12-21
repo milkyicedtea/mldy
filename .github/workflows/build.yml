@@ -68,6 +68,12 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
+          case "$VERSION" in
+            *.*.*) ;;
+            *.*) VERSION="${VERSION}.0" ;;
+            *) VERSION="${VERSION}.0.0" ;;
+          esac
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
           export VERSION
           sed -i.bak "s/^  version: .*/  version: \"${VERSION}\"/" build/config.yml
           rm -f build/config.yml.bak
@@ -77,8 +83,6 @@ jobs:
       - name: Package Linux
         if: runner.os == 'Linux'
         shell: bash
-        env:
-          VERSION: ${{ env.TAG }}
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
@@ -96,8 +100,6 @@ jobs:
       - name: Package Windows
         if: runner.os == 'Windows'
         shell: bash
-        env:
-          VERSION: ${{ env.TAG }}
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
@@ -111,8 +113,6 @@ jobs:
       - name: Package macOS
         if: runner.os == 'macOS'
         shell: bash
-        env:
-          VERSION: ${{ env.TAG }}
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
