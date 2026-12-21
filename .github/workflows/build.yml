@@ -35,20 +35,22 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Install wails3 CLI
-        shell: bash
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
-
       - name: Install Linux webview dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libgtk-4-dev libwebkitgtk-6.0-dev patchelf desktop-file-utils
 
+      - name: Install wails3 CLI
+        shell: bash
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
       - name: Install NSIS
         if: runner.os == 'Windows'
         shell: powershell
-        run: choco install nsis --no-progress -y
+        run: |
+          choco install nsis --no-progress -y
+          echo "C:\Program Files (x86)\NSIS" >> $env:GITHUB_PATH
 
       - name: Build
         shell: bash
@@ -58,7 +60,8 @@ jobs:
           set -euo pipefail
           VERSION="${VERSION#v}"
           export VERSION
-          sed -i "s/^  version: .*/  version: \"${VERSION}\"/" build/config.yml
+          sed -i.bak "s/^  version: .*/  version: \"${VERSION}\"/" build/config.yml
+          rm -f build/config.yml.bak
           wails3 task common:update:build-assets
           wails3 build
 
