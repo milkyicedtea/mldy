@@ -1,0 +1,27 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./styles/common.css";
+@import "./styles/downloads.css";
+@import "./styles/history.css";
+@import "./styles/input-queue.css";
+@import "./styles/tabs.css";
+
+@theme {
+  --color-bg: #111118;
+  --color-panel: #1a1a23;
+  --color-border: #2a2a35;
+  --color-fg: #e6e6ea;
+  --color-dim: #6c6c74;
+  --color-accent: #d75fd7;
+  --color-select: #d787d7;
+  --color-blue: #5f87d7;
+  --color-green: #5fff5f;
+  --color-red: #ff5f5f;
+  --color-orange: #ff875f;
+  --color-tab: #4a4a8a;
+  --color-tab-fg: #f5f5e8;
+  --color-hover: rgb(255 255 255 / 0.06);
+
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+}

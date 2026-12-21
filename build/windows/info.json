@@ -1,0 +1,15 @@
+{
+	"fixed": {
+		"file_version": "1.0.0"
+	},
+	"info": {
+		"0409": {
+			"ProductVersion": "1.0.0",
+			"CompanyName": "mldy",
+			"FileDescription": "Desktop application for downloading videos with yt-dlp",
+			"LegalCopyright": "Zlib License",
+			"ProductName": "mldy",
+			"Comments": "Download videos with yt-dlp"
+		}
+	}
+}

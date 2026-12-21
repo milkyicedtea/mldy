@@ -1,0 +1,64 @@
+name: aur
+
+on:
+  push:
+    tags: ["v*"]
+  # Re-publish an existing tag without re-tagging (e.g. after a failed AUR push).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to publish (e.g. v1.3.0)
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # Builds the exact PKGBUILD that will be published, in a clean Arch container.
+  test:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git pacman-contrib ca-certificates \
+            go bun pkgconf gtk4 webkitgtk-6.0
+          useradd -m builder
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build the AUR PKGBUILD
+        run: |
+          ver="${TAG#v}"
+          sed -i "s/^pkgver=.*/pkgver=${ver}/; s/^pkgrel=.*/pkgrel=1/" packaging/aur/PKGBUILD
+          install -d -o builder /tmp/aurbuild
+          cp packaging/aur/PKGBUILD /tmp/aurbuild/
+          chown -R builder /tmp/aurbuild
+          su builder -c 'cd /tmp/aurbuild && updpkgsums && makepkg -f --nodeps --noconfirm'
+
+  aur:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - name: Set pkgver from tag
+        run: |
+          ver="${TAG#v}"
+          sed -i "s/^pkgver=.*/pkgver=${ver}/; s/^pkgrel=.*/pkgrel=1/" packaging/aur/PKGBUILD
+      - uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
+        with:
+          pkgname: mldy
+          asset_dir: packaging/aur
+          updpkgsums: true
+          # updpkgsums downloads the source tarball into the repo dir, and with
+          # asset_dir the action runs `git add --all`; the AUR rejects blobs > 488 KiB.
+          post_process: rm -f ./*.tar.gz
+          commit_username: Cheek
+          commit_email: 81954613+milkyicedtea@users.noreply.github.com
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: "Update to ${{ env.TAG }}"
