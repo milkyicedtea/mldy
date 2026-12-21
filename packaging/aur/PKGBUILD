@@ -3,7 +3,7 @@
 pkgname=mldy
 pkgver=1.2.0
 pkgrel=1
-pkgdesc="Desktop GUI for downloading videos with yt-dlp"
+pkgdesc="Desktop application for downloading videos with yt-dlp"
 arch=('x86_64')
 url="https://github.com/milkyicedtea/mldy"
 license=('Zlib')

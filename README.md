@@ -1,6 +1,6 @@
 # mldy
 
-A desktop GUI for downloading videos using yt-dlp, built with Wails v3 and Svelte 5.
+A desktop application for downloading videos using yt-dlp, built with Wails v3 and Svelte 5.
 
 ## Features
 
@@ -24,9 +24,6 @@ A desktop GUI for downloading videos using yt-dlp, built with Wails v3 and Svelt
     <td><img src="screenshots/history.png" alt="History Tab"/>
   </tr>
 </table>
-
-Note: the screenshots above were taken with the old terminal UI; the layout of
-the GUI version differs.
 
 ## Requirements
 

@@ -10,10 +10,10 @@ version: "${VERSION}"
 section: "default"
 priority: "extra"
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
-description: "A GUI for downloading videos with yt-dlp"
+description: "Desktop application for downloading videos with yt-dlp"
 vendor: "mldy"
 homepage: "https://github.com/milkyicedtea/mldy"
-license: "MIT"
+license: "Zlib"
 release: "1"
 
 contents:

@@ -8,15 +8,15 @@
   IgnorableNamespaces="uap3">
   
   <Identity 
-    Name="com.example.mldy"
-    Publisher="CN=My Company"
-    Version="0.1.0.0" 
+    Name="org.cheek.mldy"
+    Publisher="CN=mldy"
+    Version="1.0.0.0" 
     ProcessorArchitecture="x64" />
   
   <Properties>
-    <DisplayName>My Product</DisplayName>
-    <PublisherDisplayName>My Company</PublisherDisplayName>
-    <Description>A mldy application</Description>
+    <DisplayName>mldy</DisplayName>
+    <PublisherDisplayName>mldy</PublisherDisplayName>
+    <Description>Desktop application for downloading videos with yt-dlp</Description>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   
@@ -29,10 +29,10 @@
   </Resources>
   
   <Applications>
-    <Application Id="com.example.mldy" Executable="mldy" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="org.cheek.mldy" Executable="mldy" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="My Product"
-        Description="A mldy application"
+        DisplayName="mldy"
+        Description="Desktop application for downloading videos with yt-dlp"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">

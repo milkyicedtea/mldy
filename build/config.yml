@@ -8,8 +8,8 @@ info:
   companyName: "mldy"
   productName: "mldy"
   productIdentifier: "org.cheek.mldy"
-  description: "A GUI for downloading videos with yt-dlp"
-  copyright: "MIT License"
+  description: "Desktop application for downloading videos with yt-dlp"
+  copyright: "Zlib License"
   comments: "Download videos with yt-dlp"
   version: "1.0.0"
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)

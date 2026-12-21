@@ -10,24 +10,24 @@
     <Installer
         Path="mldy"
         Arguments=""
-        InstallLocation="C:\Program Files\My Company\My Product">
+        InstallLocation="C:\Program Files\mldy\mldy">
     </Installer>
     <PackageInformation
-        PackageName="My Product"
-        PackageDisplayName="My Product"
-        PublisherName="CN=My Company"
-        PublisherDisplayName="My Company"
-        Version="0.1.0.0"
-        PackageDescription="A mldy application">
+        PackageName="mldy"
+        PackageDisplayName="mldy"
+        PublisherName="CN=mldy"
+        PublisherDisplayName="mldy"
+        Version="1.0.0.0"
+        PackageDescription="Desktop application for downloading videos with yt-dlp">
         <Capabilities>
             <Capability Name="runFullTrust" />
             
         </Capabilities>
         <Applications>
             <Application
-                Id="com.example.mldy"
-                Description="A mldy application"
-                DisplayName="My Product"
+                Id="org.cheek.mldy"
+                Description="Desktop application for downloading videos with yt-dlp"
+                DisplayName="mldy"
                 ExecutableName="mldy"
                 EntryPoint="Windows.FullTrustApplication">
                 
@@ -41,9 +41,9 @@
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
-            <DisplayName>My Product</DisplayName>
-            <PublisherDisplayName>My Company</PublisherDisplayName>
-            <Description>A mldy application</Description>
+            <DisplayName>mldy</DisplayName>
+            <PublisherDisplayName>mldy</PublisherDisplayName>
+            <Description>Desktop application for downloading videos with yt-dlp</Description>
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>
