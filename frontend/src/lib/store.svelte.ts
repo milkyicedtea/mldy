@@ -3,6 +3,7 @@ import * as depsSvc from '@bindings/mldy/internal/app/depsservice'
 import * as svc from '@bindings/mldy/internal/app/service'
 import type { Config } from '@bindings/mldy/internal/config'
 import { Events } from '@wailsio/runtime'
+import { SvelteSet } from 'svelte/reactivity'
 
 export type Screen = 'input' | 'downloads' | 'history'
 
@@ -15,7 +16,7 @@ export const ui = $state({
   state: null as State | null,
   queueCursor: 0,
   historyCursor: 0,
-  expanded: new Set<string>(),
+  expanded: new SvelteSet<string>(),
   url: '',
   inputFocused: true,
   settingsOpen: false,

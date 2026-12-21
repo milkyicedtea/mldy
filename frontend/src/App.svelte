@@ -49,6 +49,7 @@ function keydown(e: KeyboardEvent) {
     if (e.key === 'ArrowDown' && ui.screen === 'input' && queued().length > 0) {
       e.preventDefault()
       ui.inputFocused = false
+      target?.blur()
     }
     return
   }
@@ -83,6 +84,7 @@ function keydown(e: KeyboardEvent) {
         e.preventDefault()
         moveCursor(1, 'input')
       } else if (e.key === 'Enter') {
+        e.preventDefault()
         activateSelected('input', false)
       } else if (e.key === ' ') {
         e.preventDefault()
@@ -106,6 +108,7 @@ function keydown(e: KeyboardEvent) {
       e.preventDefault()
       moveCursor(1, 'history')
     } else if (e.key === 'Enter') {
+      e.preventDefault()
       activateSelected('history', false)
     } else if (e.key === 'd' || e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault()
