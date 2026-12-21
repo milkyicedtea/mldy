@@ -4,6 +4,15 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v1.3.1)"
+        required: true
+        type: string
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -55,7 +64,7 @@ jobs:
       - name: Build
         shell: bash
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ env.TAG }}
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
@@ -69,7 +78,7 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ env.TAG }}
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
@@ -88,7 +97,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ env.TAG }}
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
@@ -103,7 +112,7 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ env.TAG }}
         run: |
           set -euo pipefail
           VERSION="${VERSION#v}"
@@ -143,4 +152,5 @@ jobs:
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
           files: dist/*
