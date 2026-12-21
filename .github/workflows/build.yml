@@ -28,20 +28,39 @@ permissions:
   contents: write
 
 jobs:
+  setup:
+    name: Select build matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - id: matrix
+        env:
+          PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          case "$PLATFORM" in
+            linux)
+              matrix='{"include":[{"os":"ubuntu-latest","platform":"linux"}]}'
+              ;;
+            windows)
+              matrix='{"include":[{"os":"windows-latest","platform":"windows"}]}'
+              ;;
+            darwin)
+              matrix='{"include":[{"os":"macos-latest","platform":"darwin"}]}'
+              ;;
+            *)
+              matrix='{"include":[{"os":"ubuntu-latest","platform":"linux"},{"os":"windows-latest","platform":"windows"},{"os":"macos-latest","platform":"darwin"}]}'
+              ;;
+          esac
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.os }}
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == matrix.platform }}
+    needs: setup
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            platform: linux
-          - os: windows-latest
-            platform: windows
-          - os: macos-latest
-            platform: darwin
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     steps:
       - name: Checkout
