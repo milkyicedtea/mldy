@@ -6,13 +6,13 @@ pkgrel=1
 pkgdesc="Desktop GUI for downloading videos with yt-dlp"
 arch=('x86_64')
 url="https://github.com/milkyicedtea/mldy"
-license=('zlib')
+license=('Zlib')
 depends=('gtk4' 'webkitgtk-6.0' 'hicolor-icon-theme' 'yt-dlp' 'ffmpeg')
 makedepends=('go' 'bun' 'pkgconf')
 optdepends=(
-    'deno: JavaScript runtime for yt-dlp'
-    'bun: JavaScript runtime for yt-dlp'
-    'nodejs: JavaScript runtime for yt-dlp'
+    'deno: JavaScript runtime for yt-dlp YouTube extraction'
+    'nodejs: Alternative JavaScript runtime for yt-dlp'
+    'bun: Alternative JavaScript runtime for yt-dlp'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP') # replaced by updpkgsums in the release workflow
@@ -25,9 +25,17 @@ prepare() {
 build() {
     cd "$pkgname-$pkgver"
     (cd frontend && bun run build)
+
+    export CGO_CPPFLAGS="${CPPFLAGS}"
+    export CGO_CFLAGS="${CFLAGS}"
+    export CGO_CXXFLAGS="${CXXFLAGS}"
+    export CGO_LDFLAGS="${LDFLAGS}"
+    export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+
     # Mirrors the Wails production build flags (version drives the updater).
-    CGO_ENABLED=1 GOOS=linux go build -tags production -trimpath -buildvcs=false \
-        -ldflags="-w -s -X main.version=$pkgver" -o mldy .
+    CGO_ENABLED=1 GOOS=linux go build -tags production -buildvcs=false \
+        -ldflags="-w -s -X main.version=$pkgver -linkmode=external -extldflags \"${LDFLAGS}\"" \
+        -o mldy .
 }
 
 package() {
