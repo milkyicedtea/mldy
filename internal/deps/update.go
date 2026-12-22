@@ -50,7 +50,9 @@ func latestTag(repo string) (string, error) {
 // installedYtDlpVersion returns what yt-dlp itself reports. Its release tags
 // and `--version` output are identical date strings, so equality is exact.
 func installedYtDlpVersion() (string, error) {
-	out, err := exec.Command("yt-dlp", "--version").Output()
+	cmd := exec.Command("yt-dlp", "--version")
+	HideConsole(cmd)
+	out, err := cmd.Output()
 	if err != nil {
 		return "", err
 	}

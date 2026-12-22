@@ -69,6 +69,7 @@ func (b *tailBuffer) String() string {
 
 func run(cmd string, args ...string) error {
 	c := exec.Command(cmd, args...)
+	HideConsole(c)
 	if cmd == "sudo" && sudoPassword != "" {
 		c.Stdin = strings.NewReader(sudoPassword + "\n")
 	}

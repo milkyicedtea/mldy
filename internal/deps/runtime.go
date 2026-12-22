@@ -80,21 +80,15 @@ func versionAtLeast(actual, minimum [3]int) bool {
 
 // getRuntimeVersion runs the binary and extracts its version string.
 func getRuntimeVersion(runtime string) (string, error) {
-	var (
-		out []byte
-		err error
-	)
-
 	switch runtime {
-	case "node":
-		out, err = exec.Command("node", "--version").Output()
-	case "deno":
-		out, err = exec.Command("deno", "--version").Output()
-	case "bun":
-		out, err = exec.Command("bun", "--version").Output()
+	case "node", "deno", "bun":
 	default:
 		return "", fmt.Errorf("unknown runtime: %s", runtime)
 	}
+
+	cmd := exec.Command(runtime, "--version")
+	HideConsole(cmd)
+	out, err := cmd.Output()
 	if err != nil {
 		return "", fmt.Errorf("could not get %s version: \"%w\".\n"+
 			"If you installed deno through yt-dlp, this may be normal", runtime, err)

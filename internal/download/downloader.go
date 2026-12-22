@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"mldy/internal/config"
+	"mldy/internal/deps"
 )
 
 // ---- events -----------------------------------------------------------------
@@ -135,7 +136,9 @@ func (d *Downloader) ResolvePlaylist(url string, cfg config.EntryConfig) Playlis
 		args = append([]string{"--js-runtimes", d.runtime}, args...)
 	}
 
-	out, err := exec.Command("yt-dlp", args...).Output()
+	cmd := exec.Command("yt-dlp", args...)
+	deps.HideConsole(cmd)
+	out, err := cmd.Output()
 	if err != nil {
 		return PlaylistResult{
 			OriginalURL: url,
@@ -213,6 +216,7 @@ func (d *Downloader) StartDownload(entry *DownloadEntry, progressCh chan<- Progr
 
 	args := d.buildArgs(finalConfig, entry.URL)
 	cmd := exec.Command("yt-dlp", args...)
+	deps.HideConsole(cmd)
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
