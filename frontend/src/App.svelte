@@ -118,7 +118,7 @@ function keydown(e: KeyboardEvent) {
 }
 </script>
 
-<svelte:window on:keydown={keydown} />
+<svelte:window onkeydown={keydown} />
 
 <div class="flex h-screen flex-col">
   <Tabs />
