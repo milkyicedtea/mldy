@@ -53,4 +53,5 @@ export interface State {
     "isRunning": boolean;
     "config": config$0.Config;
     "runtime": string;
+    "version": string;
 }

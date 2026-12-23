@@ -18,7 +18,7 @@ var assets embed.FS
 var version = "dev"
 
 func main() {
-	queueSvc := app.NewService()
+	queueSvc := app.NewService(version)
 	depsSvc := app.NewDepsService()
 
 	// Register events so the binding generator produces typed frontend APIs.

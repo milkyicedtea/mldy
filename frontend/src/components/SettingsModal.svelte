@@ -32,6 +32,13 @@ let saving = $state(false)
 
 const show = $derived(ui.settingsOpen)
 
+function formatVersion(v: string | undefined): string {
+  if (!v || v === 'dev' || v === '(devel)') return v ?? ''
+  return v.startsWith('v') ? v : `v${v}`
+}
+
+const version = $derived(formatVersion(ui.state?.version))
+
 // Initialize the form from the current config each time the modal opens,
 // and discard it when it closes.
 $effect(() => {
@@ -126,7 +133,10 @@ async function save(): Promise<void> {
 {#if ui.settingsOpen}
   <div class="overlay" role="dialog" aria-modal="true" transition:fade={{ duration: 120 }}>
     <div class="modal w-[min(480px,90vw)] max-h-[85vh]">
-      <h2 class="modal-title mb-3.5">Settings</h2>
+      <div class="mb-3.5 flex items-baseline justify-between gap-3">
+        <h2 class="modal-title">Settings</h2>
+        {#if version}<span class="text-[0.8em] text-dim">{version}</span>{/if}
+      </div>
       {#if form}
         <form
           onsubmit={(e) => {

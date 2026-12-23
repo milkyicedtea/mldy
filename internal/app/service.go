@@ -31,6 +31,7 @@ type State struct {
 	IsRunning bool          `json:"isRunning"`
 	Config    config.Config `json:"config"`
 	Runtime   string        `json:"runtime"`
+	Version   string        `json:"version"`
 }
 
 // Service owns the queue and drives downloads. It is the sole source of
@@ -42,11 +43,12 @@ type Service struct {
 	dl        *download.Downloader
 	cfg       config.Config
 	runtime   string
+	version   string
 	isRunning bool
 	resolving int
 }
 
-func NewService() *Service {
+func NewService(version string) *Service {
 	cfg, _ := config.LoadConfig()
 	// The GUI has no console; keep status chatter out of the way unless a
 	// deps operation temporarily installs a streaming writer.
@@ -60,6 +62,7 @@ func NewService() *Service {
 		dl:      download.NewDownloader(cfg, runtime),
 		cfg:     cfg,
 		runtime: runtime,
+		version: version,
 	}
 }
 
@@ -99,6 +102,7 @@ func (s *Service) snapshot() State {
 		IsRunning: s.isRunning,
 		Config:    s.cfg,
 		Runtime:   s.runtime,
+		Version:   s.version,
 	}
 }
 
