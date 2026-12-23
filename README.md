@@ -11,9 +11,10 @@ A desktop application for downloading videos using yt-dlp, built with Wails v3 a
 - Automatic dependency management: yt-dlp, ffmpeg, and a JavaScript runtime
   (Deno, Bun, or Node.js) are detected, installed, and updated from the app
 - Cross-platform support (Windows, Linux, macOS)
-  > [!NOTE]
-  > Please DO note, that while my main platform is Linux, I am able to user test Windows through both myself and other people,
-  > but I'm unable to test for macOS, so support for that platform is mostly best-effort. Bugs can be encountered!
+  
+> [!NOTE]
+> Please DO note, that while my main platform is Linux, I am able to user test Windows through both myself and other people,
+> but I'm unable to test for macOS, so support for that platform is mostly best-effort. Bugs can be encountered!
 
 ## Screenshots
 
