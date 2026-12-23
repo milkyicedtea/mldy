@@ -107,6 +107,7 @@ jobs:
           export VERSION
           sed -i.bak "s/^  version: .*/  version: \"${VERSION}\"/" build/config.yml
           rm -f build/config.yml.bak
+          wails3 task common:generate:icons
           wails3 task common:update:build-assets
           wails3 build
 
