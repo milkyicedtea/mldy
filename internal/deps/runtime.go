@@ -172,7 +172,7 @@ func UpdateRuntime(runtime string) error {
 	printf("Updating %s...\n", runtime)
 	switch runtime {
 	case "deno":
-		return run("deno", "upgrade")
+		return updateDeno()
 	case "bun":
 		return run("bun", "upgrade")
 	case "node":

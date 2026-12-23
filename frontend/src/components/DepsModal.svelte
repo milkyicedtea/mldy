@@ -11,7 +11,10 @@ import {
 
 const cur = $derived(activePrompt())
 const needsPassword = $derived(
-  !!deps.status?.sudoRequired && cur != null && cur.dep !== 'deno' && cur.dep !== 'bun',
+  !!deps.status?.sudoRequired &&
+    cur != null &&
+    cur.dep !== 'bun' &&
+    (cur.dep !== 'deno' || (cur.kind === 'update' && !!deps.status?.runtimeUpdateNeedsSudo))
 )
 
 let logEl = $state<HTMLElement | null>(null)

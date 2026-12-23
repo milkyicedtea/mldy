@@ -24,6 +24,7 @@ type DepsStatus struct {
 	RuntimeVersion            string           `json:"runtimeVersion,omitempty"`
 	RuntimeRecommendedVersion string           `json:"runtimeRecommendedVersion,omitempty"`
 	RuntimeRecommended        bool             `json:"runtimeRecommended"`
+	RuntimeUpdateNeedsSudo    bool             `json:"runtimeUpdateNeedsSudo"`
 	Update                    *deps.UpdateInfo `json:"update,omitempty"`
 	UpdateAvailable           bool             `json:"updateAvailable"`
 	SudoRequired              bool             `json:"sudoRequired"`
@@ -58,6 +59,7 @@ func (d *DepsService) Check() DepsStatus {
 	status.RuntimeVersion = st.Version
 	status.RuntimeRecommendedVersion = st.RecommendedVersion
 	status.RuntimeRecommended = st.MeetsRecommended
+	status.RuntimeUpdateNeedsSudo = runtime == "deno" && deps.DenoUpdateNeedsSudo()
 
 	if info, ok := deps.CheckUpdateAvailable(); ok {
 		status.Update = &info
@@ -134,10 +136,12 @@ func (d *DepsService) Update(name string, sudoPassword string) error {
 	defer d.streamOutput()()
 	defer deps.SetSudoPassword("")
 
-	// ffmpeg and node always go through the distro package manager on Linux.
-	// yt-dlp tries its own updater first and only falls back to sudo.
-	if rt.GOOS == "linux" && (name == "ffmpeg" || name == "node") &&
-		deps.NeedsSudo() && sudoPassword == "" {
+	// ffmpeg and node always go through the distro package manager on Linux;
+	// deno only when its binary is package-managed. yt-dlp tries its own
+	// updater first and only falls back to sudo.
+	needsSudo := name == "ffmpeg" || name == "node" ||
+		(name == "deno" && deps.DenoUpdateNeedsSudo())
+	if rt.GOOS == "linux" && needsSudo && deps.NeedsSudo() && sudoPassword == "" {
 		return errors.New("sudo password is required to update " + name)
 	}
 	deps.SetSudoPassword(sudoPassword)

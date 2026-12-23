@@ -23,6 +23,7 @@ export interface DepsStatus {
     "runtimeVersion"?: string;
     "runtimeRecommendedVersion"?: string;
     "runtimeRecommended": boolean;
+    "runtimeUpdateNeedsSudo": boolean;
     "update"?: deps$0.UpdateInfo | null;
     "updateAvailable": boolean;
     "sudoRequired": boolean;
