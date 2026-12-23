@@ -83,6 +83,12 @@
   ],
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**/src/**/*", "vite.config.ts", "!!**/biome.json", "!!**/public"]
+    "includes": [
+      "**/src/**/*",
+      "vite.config.ts",
+      "!!**/biome.json",
+      "!!**/public",
+      "!!**/.svelte-check"
+    ]
   }
 }

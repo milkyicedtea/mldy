@@ -74,7 +74,7 @@ runDepsCheck()
     {:else if deps.phase === 'guide'}
       <h2 class="modal-title mb-2">{deps.failedOp ? deps.failedOp.title : cur?.title}</h2>
       {#if deps.failedOp}
-        <pre class="text-orange text-[0.85em] whitespace-pre-wrap break-words">{deps.failedOp.error}</pre>
+        <pre class="text-orange text-[0.85em] whitespace-pre-wrap wrap-break-word">{deps.failedOp.error}</pre>
       {/if}
       <pre class="log">{(guideLines().length ? guideLines() : allGuides()).join('\n')}</pre>
       <div class="btns">

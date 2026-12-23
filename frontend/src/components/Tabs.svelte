@@ -18,8 +18,7 @@ const counts = $derived.by(() => ({
   <div class="flex gap-1">
     {#each tabs as t (t.id)}
       <button
-        class="tab"
-        class:active={ui.screen === t.id}
+        class={`tab${ui.screen === t.id ? ' active' : ''}`}
         onclick={() => setScreen(t.id)}
       >
         {t.label}

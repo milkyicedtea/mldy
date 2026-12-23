@@ -17,16 +17,16 @@ function selectRow(i: number): void {
   <ul class="list" role="listbox" aria-label="History">
     {#each rows as row, i (row.kind === 'header' ? row.batchId : row.entry.id)}
       {#if row.kind === 'header'}
-        <li class="row header" class:selected={i === ui.historyCursor} transition:fade={{ duration: 150 }}>
+        <li class={`row header${i === ui.historyCursor ? ' selected' : ''}`} transition:fade={{ duration: 150 }}>
           <button class="row-main playlist" onclick={() => { selectRow(i); toggleExpand(row.batchId); }}>
             <span class="arrow">{ui.expanded.has(row.batchId) ? '▼' : '▶'}</span>
             {row.title}
           </button>
         </li>
       {:else}
-        <li class="row" class:selected={i === ui.historyCursor} transition:fade={{ duration: 150 }}>
+        <li class={`row${i === ui.historyCursor ? ' selected' : ''}`} transition:fade={{ duration: 150 }}>
           <div class="entry">
-            <button class="row-main" class:playlist-item={!!row.entry.playlist} onclick={() => selectRow(i)}>
+            <button class={`row-main${row.entry.playlist ? ' playlist-item' : ''}`} onclick={() => selectRow(i)}>
               <span class={row.entry.status === 'completed' ? 'text-green' : row.entry.status === 'failed' ? 'text-red' : ''}>
                 {row.entry.status === 'failed' ? '✗' : '✓'}
               </span>

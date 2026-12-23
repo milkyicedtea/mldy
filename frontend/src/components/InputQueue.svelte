@@ -65,7 +65,7 @@ function onPaste(e: ClipboardEvent): void {
   <ul class="list" role="listbox" aria-label="Queue">
     {#each rows as row, i (row.kind === 'header' ? row.batchId : row.entry.id)}
       {#if row.kind === 'header'}
-        <li class="row header" class:selected={i === ui.queueCursor && !ui.inputFocused} transition:fade={{ duration: 150 }}>
+        <li class={`row header${i === ui.queueCursor && !ui.inputFocused ? ' selected' : ''}`} transition:fade={{ duration: 150 }}>
           <button class="row-main playlist" onclick={() => { selectRow(i); toggleExpand(row.batchId); }}>
             <span class="arrow">{ui.expanded.has(row.batchId) ? '▼' : '▶'}</span>
             {row.title}
@@ -77,8 +77,8 @@ function onPaste(e: ClipboardEvent): void {
           </span>
         </li>
       {:else}
-        <li class="row" class:selected={i === ui.queueCursor && !ui.inputFocused} transition:fade={{ duration: 150 }}>
-          <button class="row-main" class:playlist-item={!!row.entry.playlist}
+        <li class={`row${i === ui.queueCursor && !ui.inputFocused ? ' selected' : ''}`} transition:fade={{ duration: 150 }}>
+          <button class={`row-main${row.entry.playlist ? ' playlist-item' : ''}`}
                   onclick={() => selectRow(i)}>
             {#if row.entry.playlist}<span class="idx">{row.entry.playlist.Index}/{row.entry.playlist.Total}</span>{/if}
             <span class="label">{label(row.entry)}</span>

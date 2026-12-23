@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Entry } from '@bindings/mldy/internal/app'
 import { flip } from 'svelte/animate'
 import {
   active,
@@ -10,7 +11,7 @@ import {
   ui,
 } from '@/lib/store.svelte'
 
-const activeList = $derived(active())
+const activeList: Entry[] = $derived(active())
 const overall = $derived(totalProgress())
 const completedCount = $derived(completed().length)
 const total = $derived(entries().length)
@@ -38,7 +39,7 @@ const queuedCount = $derived(entries().filter((e) => e.status === 'queued').leng
   </ul>
 {/if}
 
-<section class="mt-6 border-t border-border pt-2.5" class:running={running}>
+<section class={`mt-6 border-t border-border pt-2.5${running ? ' running' : ''}`}>
   <p class="section">Overall Progress:</p>
   <div class="flex items-center">
     <div class="bar flex-1"><div class="fill" style={`width:${Math.min(100, overall)}%`}></div></div>

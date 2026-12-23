@@ -8,8 +8,7 @@ import { SvelteSet } from 'svelte/reactivity'
 export type Screen = 'input' | 'downloads' | 'history'
 
 export type Row =
-  | { kind: 'header'; batchId: string; title: string; count: number }
-  | { kind: 'item'; entry: Entry }
+  { kind: 'header'; batchId: string; title: string; count: number } | { kind: 'item'; entry: Entry }
 
 export const ui = $state({
   screen: 'input' as Screen,
@@ -97,14 +96,15 @@ export function listRows(list: Entry[], expanded: Set<string>): Row[] {
   const rows: Row[] = []
   let lastBatch = ''
   for (const e of list) {
-    const bid = e.playlist?.BatchID ?? ''
-    if (bid) {
+    const playlist = e.playlist
+    const bid = playlist?.BatchID ?? ''
+    if (playlist && bid) {
       if (bid !== lastBatch) {
         rows.push({
           kind: 'header',
           batchId: bid,
-          title: e.playlist!.PlaylistTitle,
-          count: e.playlist!.Total,
+          title: playlist.PlaylistTitle,
+          count: playlist.Total,
         })
         lastBatch = bid
       }
@@ -295,7 +295,11 @@ export async function runDepsCheck(): Promise<void> {
 }
 
 function nextPrompt(): void {
-  const p = buildPrompt(deps.status!)
+  if (!deps.status) {
+    deps.phase = 'done'
+    return
+  }
+  const p = buildPrompt(deps.status)
   if (p) {
     deps.phase = 'prompt'
     currentPrompt = p
